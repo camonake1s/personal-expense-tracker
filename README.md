@@ -58,22 +58,13 @@ personal-expense-tracker/
 └── README.md
 ```
 
-## Screenshots
-
-*(Add your screenshots here)*
-
-![Home page](screenshots/home.png)
-![Edit page](screenshots/edit.png)
-![Input validation](screenshots/validation.png)
-
 ## Testing
 
 Manual test cases are described in the project report (input → expected output → actual output).
 
 ## Use of AI Tools
 
-This project was created with the help of an AI assistant (Claude by Anthropic) for code generation and explanations. I reviewed the code and can explain every part of it.
+This project was created with the help of an AI assistant (Claude by Anthropic) for code generation and explanations. 
 
 ## Author
-
-[Your name], [Group] – [University/Course], 2026
+Aruzhan Yerkinova, 2026
