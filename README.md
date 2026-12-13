@@ -1,4 +1,4 @@
-# SpendSmart – Personal Expense Tracker
+# SpendSmart - Personal Expense Tracker
 
 A simple web-based expense tracker written in **Python 3** using only the standard library. It runs a small local server and opens in your browser, so you can manage your spending with buttons and forms.
 
