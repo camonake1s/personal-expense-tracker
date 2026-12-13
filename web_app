@@ -21,21 +21,16 @@ def load_data():
     except (FileNotFoundError, json.JSONDecodeError, KeyError):
         return {"expenses": [], "budget": 0.0}
 
-
 def save_data():
-    """Write the data to the JSON file (called after every change)."""
     with open(FILE_NAME, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=2)
 
 def next_id():
-    """Return a new unique id."""
     if len(data["expenses"]) == 0:
         return 1
     return max(item["id"] for item in data["expenses"]) + 1
 
-
 def find_item(id_text):
-    """Search the list by id (text from the web page). Return dict or None."""
     try:
         wanted = int(id_text)
     except ValueError:
@@ -45,23 +40,17 @@ def find_item(id_text):
             return item
     return None
 
-
 def total_of(expenses):
-    """Add up all amounts."""
     total = 0
     for item in expenses:
         total += item["amount"]
     return total
 
-
 def expenses_this_month():
-    """Only the expenses of the current month."""
     month_start = date.today().strftime("%Y-%m")
     return [item for item in data["expenses"] if item["date"].startswith(month_start)]
 
-
 def no_spend_streak():
-    """Count days in a row (up to today) with no spending."""
     spending_days = {item["date"] for item in data["expenses"]}
     day = date.today()
     streak = 0
@@ -71,7 +60,6 @@ def no_spend_streak():
     return streak
 
 def check_expense_form(form):
-    """Check the form. Return (clean_expense, None) or (None, error_text)."""
     try:
         amount = float(form.get("amount", "").strip())
     except ValueError:
@@ -104,7 +92,6 @@ def action_add(form):
     save_data()
     return "Expense added!", "ok"
 
-
 def action_edit(form):
     item = find_item(form.get("id", ""))
     if item is None:
@@ -116,7 +103,6 @@ def action_edit(form):
     save_data()
     return "Expense updated!", "ok"
 
-
 def action_delete(form):
     item = find_item(form.get("id", ""))
     if item is None:
@@ -124,7 +110,6 @@ def action_delete(form):
     data["expenses"].remove(item)
     save_data()
     return "Expense deleted.", "ok"
-
 
 def action_budget(form):
     try:
@@ -169,27 +154,21 @@ th { color: #6f8fa8; }
 .filters a { margin-right: 10px; color: #2b6a9e; }
 """
 
-
 def layout(content):
-    """Wrap page content into a full HTML page."""
     return ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
             "<title>SpendSmart</title><style>" + STYLE + "</style></head><body>"
             "<div class='wrap'><h1>&#10052; SpendSmart &#10052;</h1>"
             "<div class='sub'>Personal Expense Tracker &middot; " + str(date.today()) + "</div>"
             + content + "</div></body></html>")
 
-
 def category_options(selected):
-    """Build the <option> lines for the category drop-down list."""
     text = ""
     for name in CATEGORIES:
         mark = " selected" if name == selected else ""
         text += f"<option value='{name}'{mark}>{name}</option>"
     return text
 
-
 def expense_form(action, item, button_text):
-    """One form used for both Add and Edit."""
     hidden = f"<input type='hidden' name='id' value='{item['id']}'>" if "id" in item else ""
     return (f"<form method='post' action='{action}'>{hidden}"
             f"Amount<input name='amount' value='{item['amount']}' placeholder='12.50'>"
@@ -198,9 +177,7 @@ def expense_form(action, item, button_text):
             f"Date<input type='date' name='date' value='{item['date']}'>"
             f"<button class='btn' type='submit'>{button_text}</button></form>")
 
-
 def category_bars():
-    """Percent bars per category."""
     total = total_of(data["expenses"])
     bars = ""
     for category in CATEGORIES:
@@ -214,9 +191,7 @@ def category_bars():
         bars = "<p>No expenses yet.</p>"
     return bars
 
-
 def coach_box():
-    """Budget coach: warning, safe-to-spend per day."""
     budget = data["budget"]
     if budget == 0:
         return "<div class='msg warn'>Set your monthly budget to get coach tips.</div>"
@@ -234,9 +209,7 @@ def coach_box():
     safe = f" Safe to spend per day: <b>{left / days_left:.2f}</b> ({days_left} days left)." if left > 0 else ""
     return f"<div class='msg {style}'>{text} ({percent:.0f}% used){safe}</div>"
 
-
 def expenses_table(selected):
-    """Filter links + table with Edit / Delete buttons."""
     links = "<a href='/'><b>All</b></a>" if selected == "" else "<a href='/'>All</a>"
     for name in CATEGORIES:
         links += f"<a href='/?category={name}'>{name}</a>"
@@ -254,9 +227,7 @@ def expenses_table(selected):
             "<table><tr><th>Date</th><th>Amount</th><th>Category</th><th>Note</th><th></th></tr>"
             + rows + f"</table><p>Total shown: <b>{total_of(shown):.2f}</b></p></div>")
 
-
 def home_page(query):
-    """The Home page: cards, coach, add form, budget, chart, table."""
     message = ""
     if query.get("msg"):
         kind = "error" if query.get("kind") == "error" else "ok"
@@ -280,13 +251,11 @@ def home_page(query):
                + expenses_table(query.get("category", "")))
     return layout(content)
 
-
 def edit_page(item):
     content = ("<div class='box'><h2>Edit expense #" + str(item["id"]) + "</h2>"
                + expense_form("/edit", item, "Save changes")
                + "<a class='btn grey' href='/'>Home page</a></div>")
     return layout(content)
-
 
 def delete_page(item):
     content = (f"<div class='box'><h2>Delete this expense?</h2>"
@@ -299,8 +268,6 @@ def delete_page(item):
     return layout(content)
 
 class Handler(BaseHTTPRequestHandler):
-    """Python answers the browser here. GET = open a page, POST = send a form."""
-
     def send_page(self, body):
         raw = body.encode("utf-8")
         self.send_response(200)
@@ -349,7 +316,6 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.redirect(text, kind)
 
-
 def main():
     global data
     data = load_data()
@@ -366,5 +332,4 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nStopped. Goodbye!")
-
 main()
